@@ -3,75 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>T-Flipper OS — web flasher</title>
 <style>
-  :root { color-scheme: dark; }
-  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #0b0f14; color: #e6edf3; }
-  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
-  h1 { font-size: 26px; margin: 0 0 6px; }
-  h2 { font-size: 18px; margin: 28px 0 8px; color: #8b949e; }
-  a { color: #58a6ff; }
-  .card { background: #121821; border: 1px solid #243041; border-radius: 14px; padding: 18px; margin: 18px 0; }
-  .muted { color: #8b949e; }
-  code { background: #0d1117; border: 1px solid #243041; border-radius: 6px; padding: 1px 6px; }
-  ul { padding-left: 20px; }
-  esp-web-install-button { --esp-tools-button-color: #1f6feb; --esp-tools-button-text-color: #fff; }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  :root {
+    --bg: #0a0e13; --surface: #111821; --surface-2: #0d1320;
+    --border: #223041; --text: #e6edf3; --muted: #93a1b0;
+    --primary: #2f81f7; --primary-hover: #4c9aff; --ok: #3fb950; --warn: #d29922; --code: #0b1017;
+    --radius: 14px; --max: 900px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: radial-gradient(1100px 500px at 50% -120px, #123152 0%, var(--bg) 60%);
+         color: var(--text); }
+  a { color: #79b8ff; text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible, esp-web-install-button:focus-visible {
+    outline: 2px solid var(--primary-hover); outline-offset: 3px; border-radius: 8px; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 18px; }
+  header.nav { position: sticky; top: 0; z-index: 10; background: rgba(10, 14, 19, .88);
+               backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  header.nav .wrap { display: flex; align-items: center; gap: 18px; height: 56px; }
+  .brand { font-weight: 700; letter-spacing: .3px; white-space: nowrap; }
+  .brand span { color: var(--primary-hover); }
+  nav.links { margin-left: auto; display: flex; gap: 14px; overflow-x: auto; }
+  nav.links a { color: var(--muted); text-decoration: none; white-space: nowrap; padding: 8px 2px; }
+  nav.links a:hover { color: var(--text); }
+  .hero { padding: 46px 0 10px; }
+  .hero h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.12; margin: 0 0 10px; }
+  .hero p.lead { color: var(--muted); font-size: 18px; max-width: 62ch; margin: 0 0 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+  .chips li { font-size: 13px; color: #c9d6e3; background: var(--surface);
+              border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; }
+  .card { background: linear-gradient(180deg, var(--surface), var(--surface-2));
+          border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .flash { display: grid; gap: 14px; justify-items: start; }
+  .flash .note { color: var(--muted); font-size: 14px; margin: 0; }
+  esp-web-install-button button, .btn {
+    min-height: 48px; padding: 12px 22px; font-size: 17px; font-weight: 600; border: 0;
+    border-radius: 12px; background: var(--primary); color: #fff; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(47, 129, 247, .28); }
+  esp-web-install-button button:hover, .btn:hover { background: var(--primary-hover); }
+  h2 { font-size: 19px; margin: 40px 0 14px; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+  section p { color: #cfd9e3; max-width: 70ch; }
+  ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 0;
+             display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  ol.steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--border);
+                border-radius: var(--radius); padding: 16px 16px 16px 54px; position: relative; }
+  ol.steps li::before { content: counter(step); position: absolute; left: 14px; top: 14px;
+    width: 28px; height: 28px; border-radius: 8px; background: #17314f; color: var(--primary-hover);
+    font-weight: 700; display: grid; place-items: center; }
+  ol.steps strong { display: block; margin-bottom: 4px; }
+  ol.steps span { color: var(--muted); font-size: 14px; }
+  .callout { border-left: 3px solid var(--warn); background: #1a1608; color: #f0e2bf;
+             padding: 12px 14px; border-radius: 10px; margin: 14px 0; }
+  pre { background: var(--code); border: 1px solid var(--border); border-radius: 12px;
+        padding: 14px; overflow: auto; font-size: 13.5px; line-height: 1.5; }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  p code, li code { background: var(--code); border: 1px solid var(--border);
+                    border-radius: 6px; padding: 1px 6px; }
+  ul.features { list-style: none; padding: 0; margin: 0; display: grid;
+                grid-template-columns: repeat(2, 1fr); gap: 10px 18px; }
+  ul.features li { padding-left: 24px; position: relative; color: #cfd9e3; }
+  ul.features li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 8px;
+    height: 8px; border-radius: 2px; background: var(--ok); }
+  footer { margin: 46px 0 0; border-top: 1px solid var(--border); padding: 22px 0 50px;
+           color: var(--muted); font-size: 14px; }
+  @media (max-width: 640px) {
+    ol.steps, ul.features { grid-template-columns: 1fr; }
+    .hero { padding-top: 30px; }
+    nav.links { gap: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
 </style>
 </head>
 <body>
-<main>
-  <h1>T-Flipper OS</h1>
-  <p class="muted">Фърмуер за LilyGO T-Embed CC1101 (ESP32-S3, 16 MB flash, 8 MB PSRAM) — Flipper-съвместими
-  <code>.sub</code> / <code>.ir</code> / <code>.nfc</code> / DuckyScript, панел в браузъра, BLE passkey.</p>
-
-  <div class="card">
-    <h2>Флашване от браузъра</h2>
-    <p>Работи в <b>Chrome / Edge на компютър</b> (Web Serial). Свържи платката по USB-C, натисни бутона
-    (при нужда задръж бутона на енкодера при включване) и избери порта.</p>
-    <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
-    <esp-web-install-button manifest="manifest.json">
-      <button slot="activate">Свържи и флашни</button>
-      <span slot="unsupported">Браузърът не поддържа Web Serial — ползвай Chrome/Edge на компютър.</span>
-      <span slot="not-allowed">Отвори страницата по HTTPS.</span>
-    </esp-web-install-button>
-    <p class="muted">Флашва bootloader @ <code>0x0</code>, partition table @ <code>0x8000</code>,
-    firmware @ <code>0x20000</code> — DIO/80 MHz (QIO заглавка не стартира на тази платка).</p>
+<header class="nav">
+  <div class="wrap">
+    <div class="brand">T-Flipper <span>OS</span></div>
+    <nav class="links" aria-label="Секции">
+      <a href="#flash">Флашни</a>
+      <a href="#how">Как</a>
+      <a href="#after">След флаша</a>
+      <a href="#ota">OTA</a>
+      <a href="#inside">Вътре</a>
+      <a href="https://github.com/KP12ALL/t-flipper-web">GitHub</a>
+    </nav>
   </div>
+</header>
+<main class="wrap">
+  <section class="hero" id="flash">
+    <h1>T-Flipper OS web flasher</h1>
+    <p class="lead">Флашни фърмуера директно от браузъра — без toolchain и без инсталации.
+      Отваряш, свързваш USB-C, натискаш бутона.</p>
+    <ul class="chips">
+      <li>LilyGO T-Embed CC1101</li>
+      <li>ESP32-S3 · 16 MB · 8 MB PSRAM</li>
+      <li>Flash DIO · 80 MHz</li>
+      <li>Chrome / Edge на компютър</li>
+    </ul>
+    <div class="card flash">
+      <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+      <esp-web-install-button manifest="manifest.json">
+        <button slot="activate">Свържи и флашни</button>
+        <span slot="unsupported">Браузърът не поддържа Web Serial — ползвай Chrome или Edge на компютър.</span>
+        <span slot="not-allowed">Отвори страницата по HTTPS (или localhost), за да работи Web Serial.</span>
+      </esp-web-install-button>
+      <p class="note">Флашва <code>bootloader @ 0x0</code>, <code>partition table @ 0x8000</code>,
+        <code>firmware @ 0x20000</code> (два OTA слота).</p>
+    </div>
+  </section>
 
-  <div class="card">
+  <section id="how">
+    <h2>Как да флашнеш</h2>
+    <ol class="steps">
+      <li><strong>Свържи платката</strong><span>USB-C кабел към компютъра. Ако портът не се появи — влез в download mode.</span></li>
+      <li><strong>Download mode (T-Embed)</strong><span>Задръж бутона на енкодера и натисни RST на платката, после пусни.</span></li>
+      <li><strong>Избери порта</strong><span>Натисни „Свържи и флашни“ и избери новия COM порт.</span></li>
+      <li><strong>Изчакай рестарт</strong><span>Флашването трае под минута; устройството се рестартира само.</span></li>
+    </ol>
+    <p class="callout"><strong>Linux:</strong> ако портът не се отваря, изпълни
+      <code>sudo setfacl -m u::rw /dev/ttyACM0</code>.</p>
+  </section>
+  <section id="after">
     <h2>След флаша</h2>
-    <ul>
-      <li>Екранът показва <code>PHONE: http://&lt;ip&gt;/</code> и 6-цифрен <code>CODE</code>.</li>
-      <li>Отвори адреса от телефона в същата Wi-Fi мрежа и въведи кода (панел в браузъра, без приложение).</li>
-      <li>Bluetooth: сдвояване с <code>T-Flipper</code> — кодът се показва на екрана.</li>
-      <li>Меню на устройството: енкодер (завъртане) + OK, дълъг OK = self-test, BK = назад,
-      дълъг BK = размер на шрифта.</li>
+    <p>Устройството стартира и показва на екрана <code>PHONE: http://&lt;ip&gt;/</code> и 6-цифрен <code>CODE</code>.</p>
+    <ul class="features">
+      <li>Отвори адреса от телефона в същата Wi-Fi мрежа и въведи кода — панелът е в браузъра, без приложение.</li>
+      <li>Bluetooth: сдвояване с <code>T-Flipper</code> — кодът се показва на екрана (passkey).</li>
+      <li>Меню: енкодер за избор, <code>OK</code> за вход, <code>BK</code> назад; дълъг <code>BK</code> сменя размера на шрифта.</li>
+      <li>Ако няма Wi-Fi: собствен AP <code>T-Flipper</code> / <code>tflipper1234</code> → <code>http://192.168.4.1/</code>.</li>
     </ul>
-  </div>
+  </section>
 
-  <div class="card">
+  <section id="ota">
     <h2>Промени през Wi-Fi (OTA)</h2>
-    <p>След като устройството е в мрежата, нов фърмуер може да се качи без USB:
-    <code>POST /api/update</code> с бисквитка от <code>/api/login</code> и header
-    <code>X-TF-Confirm: yes</code>. Устройството пише в другия OTA слот и се рестартира.</p>
-    <pre><code>curl -b cookies.txt -H "X-TF-Confirm: yes" \
-  --data-binary @tflipper_hybrid.bin \
-  http://192.168.100.92/api/update</code></pre>
-  </div>
+    <p>След като устройството е в мрежата, нов фърмуер се качва без USB — пише в другия OTA слот и се рестартира.</p>
+    <pre><code>curl -c cookies.txt -H 'Content-Type: application/json' \
+  -d '{"token":"&lt;код от екрана&gt;"}' http://&lt;ip&gt;/api/login
+curl -b cookies.txt -H 'X-TF-Confirm: yes' \
+  --data-binary @firmware/tflipper_hybrid.bin http://&lt;ip&gt;/api/update</code></pre>
+  </section>
 
-  <div class="card">
-    <h2>Файлове и инструменти</h2>
-    <ul>
-      <li>Импорт на библиотеки: <code>/bruce</code> на SD + меню <b>IMPORT BRUCE</b>, или
-      <b>IMPORT ONLINE</b> (GitHub: <code>pr3y/Bruce</code> sd_files).</li>
-      <li>Игри на устройството: BOMB TIMER, DINO GAME, LED DEMO.</li>
-      <li>Изходен код и документация: <a href="https://github.com/KP12ALL/t-flipper-web">repo</a>.</li>
+  <section id="inside">
+    <h2>Какво има вътре</h2>
+    <ul class="features">
+      <li>Flipper-съвместими файлове: <code>.sub</code>, <code>.ir</code>, <code>.nfc</code>, DuckyScript</li>
+      <li>Импорт на библиотеки: <code>IMPORT BRUCE</code> от SD и <code>IMPORT ONLINE</code> от GitHub</li>
+      <li>Игри и демо: BOMB TIMER (със звук), DINO GAME, LED DEMO (8× WS2812)</li>
+      <li>BLE passkey сдвояване, панел по Wi-Fi с токен и сесийна бисквитка</li>
+      <li>Sub-GHz 433/868 (CC1101), NFC (PN532), IR, BadUSB — по етапи от плана</li>
+      <li>OTA с два слота, диагностика, логове</li>
     </ul>
-  </div>
+    <p class="callout"><strong>Само за собствен хардуер.</strong> Без jammer, без атаки срещу чужди мрежи — такива функции няма в кода (ADR-0011).</p>
+  </section>
 
-  <p class="muted">Устройството е за собствен хардуер и собствени мрежи. Без jammer, без атаки срещу чужди
-  мрежи (ADR-0011).</p>
+  <footer>
+    <p>Изходен код: <a href="https://github.com/KP12ALL/t-flipper-web">KP12ALL/t-flipper-web</a> ·
+      Документация в основния проект (<code>HANDOFF.md</code>, <code>MENU_AND_REMOTE.md</code>, ADR-0006…0011).</p>
+    <p>Installer powered by <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.</p>
+  </footer>
+
 </main>
 </body>
+</html>
+
 </html>
