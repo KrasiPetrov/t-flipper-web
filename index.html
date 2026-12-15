@@ -4,7 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>T-Flipper OS — web flasher</title>
+<title>T-Flipper OS — web flasher за LilyGO T-Embed CC1101 (ESP32-S3)</title>
+<meta name="description" content="T-Flipper OS е отворен фърмуер САМО за LilyGO T-Embed CC1101 (ESP32-S3, 16 MB flash, 8 MB PSRAM): Sub-GHz CC1101, NFC PN532, IR, BadUSB, BLE passkey, панел по Wi-Fi и OTA. Флашване директно от браузъра (Web Serial / ESP Web Tools).">
+<meta name="keywords" content="T-Flipper OS, LilyGO T-Embed CC1101, ESP32-S3, web flasher, esp-web-tools, Flipper Zero alternative, CC1101 sub-GHz, PN532 NFC, BadUSB, DuckyScript, .sub .ir .nfc, OTA ESP32, open source firmware">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="KP12ALL">
+<meta name="theme-color" content="#0a0e13">
+<link rel="canonical" href="https://kp12all.github.io/t-flipper-web/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="T-Flipper OS">
+<meta property="og:title" content="T-Flipper OS web flasher — само за LilyGO T-Embed CC1101 (ESP32-S3)">
+<meta property="og:description" content="Флашни T-Flipper OS от браузъра: Sub-GHz CC1101, NFC PN532, IR, BadUSB, BLE passkey, Wi-Fi панел и OTA. Съвместим единствено с LilyGO T-Embed CC1101 (N16R8).">
+<meta property="og:url" content="https://kp12all.github.io/t-flipper-web/">
+<meta property="og:locale" content="bg_BG">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="T-Flipper OS web flasher (LilyGO T-Embed CC1101)">
+<meta name="twitter:description" content="Отворен фърмуер за LilyGO T-Embed CC1101 (ESP32-S3): CC1101, PN532, IR, BadUSB, BLE, Wi-Fi панел, OTA. Флашване от браузъра.">
 <style>
   :root {
     --bg: #0a0e13; --surface: #111821; --surface-2: #0d1320;
@@ -67,6 +82,17 @@
   ul.features li { padding-left: 24px; position: relative; color: #cfd9e3; }
   ul.features li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 8px;
     height: 8px; border-radius: 2px; background: var(--ok); }
+  table.spec { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  table.spec th, table.spec td { text-align: left; padding: 8px 10px;
+    border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.spec th { color: var(--muted); font-weight: 600; width: 38%; }
+  .badge { display: inline-block; font-size: 12.5px; font-weight: 700; border-radius: 8px;
+    padding: 2px 8px; margin-right: 6px; }
+  .badge.no { background: #3a1216; color: #ff9c9c; }
+  .badge.yes { background: #10321c; color: #7ee2a0; }
+  dl.faq { margin: 0; }
+  dl.faq dt { font-weight: 600; margin-top: 14px; }
+  dl.faq dd { margin: 4px 0 0; color: #cfd9e3; }
   footer { margin: 46px 0 0; border-top: 1px solid var(--border); padding: 22px 0 50px;
            color: var(--muted); font-size: 14px; }
   @media (max-width: 640px) {
@@ -79,6 +105,50 @@
   }
 
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "T-Flipper OS",
+      "alternateName": "T-Flipper OS web flasher",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "ESP32-S3 (LilyGO T-Embed CC1101)",
+      "softwareVersion": "0.1a-2026-12-15",
+      "description": "Open-source firmware ONLY for LilyGO T-Embed CC1101 (ESP32-S3, 16 MB flash, 8 MB PSRAM): Sub-GHz CC1101, NFC PN532, IR, BadUSB, BLE passkey, Wi-Fi panel, OTA.",
+      "downloadUrl": "https://kp12all.github.io/t-flipper-web/manifest.json",
+      "url": "https://kp12all.github.io/t-flipper-web/",
+      "codeRepository": "https://github.com/KP12ALL/t-flipper-web",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": { "@type": "Person", "name": "KP12ALL" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "requirements": "LilyGO T-Embed CC1101 (ESP32-S3, N16R8), Chrome/Edge desktop for Web Serial"
+    },
+    {
+      "@type": "HowTo",
+      "name": "Как да флашнеш T-Flipper OS през браузъра",
+      "totalTime": "PT1M",
+      "tool": ["Chrome or Edge desktop", "USB-C cable", "LilyGO T-Embed CC1101"],
+      "step": [
+        { "@type": "HowToStep", "name": "Свържи платката", "text": "Свържи LilyGO T-Embed CC1101 по USB-C към компютъра." },
+        { "@type": "HowToStep", "name": "Download mode", "text": "Задръж бутона на енкодера и натисни RST на платката, после пусни." },
+        { "@type": "HowToStep", "name": "Избери порт", "text": "Натисни „Свържи и флашни“ и избери новия COM порт." },
+        { "@type": "HowToStep", "name": "Изчакай рестарт", "text": "Флашването (DIO/80 MHz, 16 MB) трае под минута; устройството се рестартира само." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "За коя платка е T-Flipper OS?", "acceptedAnswer": { "@type": "Answer", "text": "Само за LilyGO T-Embed CC1101 с ESP32-S3 (16 MB flash, 8 MB OPI PSRAM). Не е за Flipper Zero, M5Stack Cardputer, T-Deck или ESP32 класически." } },
+        { "@type": "Question", "name": "Може ли да се флашне на Flipper Zero?", "acceptedAnswer": { "@type": "Answer", "text": "Не. Flipper Zero е STM32 платформа с различен хардуер; този фърмуер е за ESP32-S3 T-Embed CC1101." } },
+        { "@type": "Question", "name": "Защо се флашва с DIO, а не QIO?", "acceptedAnswer": { "@type": "Answer", "text": "QIO bootloader header води до рестарт цикъл TG0WDT_SYS_RST на тази платка; затова manifest.json е фиксиран на DIO/80 MHz и адреси 0x0 / 0x8000 / 0x20000." } },
+        { "@type": "Question", "name": "Как да обновя фърмуера без USB?", "acceptedAnswer": { "@type": "Answer", "text": "През Wi-Fi: POST /api/update с бисквитка от /api/login и header X-TF-Confirm: yes; устройството пише в другия OTA слот и се рестартира." } }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="nav">
@@ -86,6 +156,7 @@
     <div class="brand">T-Flipper <span>OS</span></div>
     <nav class="links" aria-label="Секции">
       <a href="#flash">Флашни</a>
+      <a href="#spec">Спецификация</a>
       <a href="#how">Как</a>
       <a href="#after">След флаша</a>
       <a href="#ota">OTA</a>
@@ -115,6 +186,26 @@
       <p class="note">Флашва <code>bootloader @ 0x0</code>, <code>partition table @ 0x8000</code>,
         <code>firmware @ 0x20000</code> (два OTA слота).</p>
     </div>
+  </section>
+
+  <section id="spec">
+    <h2>Спецификация и съвместимост</h2>
+    <p class="callout"><strong>Само за LilyGO T-Embed CC1101 (ESP32-S3, N16R8).</strong>
+      Фърмуерът е компилиран за точно този хардуер и не бива да се флашва на друга платка —
+      при друг модел няма да стартира или ще изтрие фърмуера му.</p>
+    <table class="spec">
+      <tbody>
+        <tr><th>Платформа</th><td>LilyGO <strong>T-Embed CC1101</strong> — ESP32-S3 (QFN56, rev v0.2), dual LX7 240 MHz</td></tr>
+        <tr><th>Памет</th><td>16 MB flash (QIO, N16) + <strong>8 MB OPI PSRAM</strong> (R8 — задължителна)</td></tr>
+        <tr><th>Дисплей</th><td>ST7789V, 170×320 IPS, SPI (CS 41, DC 16, BL 21, без RST пин)</td></tr>
+        <tr><th>Радио</th><td>TI CC1101 300–348 / 387–464 / 779–928 MHz (CS 12, GDO0 3, band switch SW0 48 / SW1 47)</td></tr>
+        <tr><th>NFC</th><td>NXP PN532 по I2C 0x24 (SDA 8, SCL 18, IRQ 17, RST 45)</td></tr>
+        <tr><th>Друго</th><td>IR TX=GPIO2 / RX=GPIO1 · microSD CS 13 · 8× WS2812 GPIO14 · енкодер (0/4/5) + BK (6) · BQ25896 + BQ27220 · I2S говорител (46/40/7)</td></tr>
+        <tr><th>Флаш режим</th><td>DIO / 80 MHz, 16 MB; bootloader <code>0x0</code>, partition table <code>0x8000</code>, app <code>0x20000</code> (OTA layout)</td></tr>
+        <tr><th>Не е за</th><td><span class="badge no">не</span>Flipper Zero · T-Embed без CC1101 · T-Embed CC1101 <em>Plus</em> без nRF24 модул не се различава по флаш · M5Stack Cardputer / Stick / Core · T-Deck · ESP32 (класически) · ESP8266</td></tr>
+        <tr><th>Лиценз / източник</th><td>Отворен код (MIT/Apache за нашия код); без AGPL/GPL код от Bruce; без офанзивни функции (jammer, deauth) — ADR-0011</td></tr>
+      </tbody>
+    </table>
   </section>
 
   <section id="how">
@@ -159,6 +250,24 @@ curl -b cookies.txt -H 'X-TF-Confirm: yes' \
       <li>OTA с два слота, диагностика, логове</li>
     </ul>
     <p class="callout"><strong>Само за собствен хардуер.</strong> Без jammer, без атаки срещу чужди мрежи — такива функции няма в кода (ADR-0011).</p>
+  </section>
+
+  <section id="faq">
+    <h2>Често задавани въпроси</h2>
+    <dl class="faq">
+      <dt>За коя платка е T-Flipper OS?</dt>
+      <dd>Само за <strong>LilyGO T-Embed CC1101</strong> с ESP32-S3 (16 MB flash, 8 MB OPI PSRAM). Не е за Flipper Zero, M5Stack Cardputer, T-Deck или ESP32 класически.</dd>
+      <dt>Може ли да се флашне на Flipper Zero?</dt>
+      <dd>Не. Flipper Zero е STM32 платформа с различен хардуер; този фърмуер е за ESP32-S3 T-Embed CC1101.</dd>
+      <dt>Какво може фърмуерът?</dt>
+      <dd>Flipper-съвместими файлове <code>.sub</code>, <code>.ir</code>, <code>.nfc</code> и DuckyScript, Sub-GHz CC1101, NFC PN532, IR, BadUSB, BLE passkey сдвояване, панел в браузъра по Wi-Fi, OTA обновяване, LED демо и игри.</dd>
+      <dt>Защо се флашва с DIO, а не QIO?</dt>
+      <dd>QIO bootloader header води до рестарт цикъл <code>TG0WDT_SYS_RST</code> на тази платка (урок L-0032); затова всички адреси и режим DIO/80 MHz са фиксирани в manifest.json.</dd>
+      <dt>Как да обновя фърмуера без USB?</dt>
+      <dd>През Wi-Fi: <code>POST /api/update</code> с бисквитка от <code>/api/login</code> и header <code>X-TF-Confirm: yes</code>; устройството пише в другия OTA слот и се рестартира.</dd>
+      <dt>Има ли jammer или атаки срещу чужди мрежи?</dt>
+      <dd>Не. Такива функции съзнателно липсват в кода (ADR-0011); устройството е за собствен хардуер и собствени мрежи.</dd>
+    </dl>
   </section>
 
   <footer>

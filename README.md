@@ -27,6 +27,15 @@ curl -b cookies.txt -H 'X-TF-Confirm: yes' \
   --data-binary @tflipper_hybrid.bin http://<ip>/api/update
 ```
 
+## Спецификация и SEO
+
+- Страницата е **само за LilyGO T-Embed CC1101** (ESP32-S3, N16R8) — има видима таблица
+  „Спецификация и съвместимост“ и списък „Не е за“ (Flipper Zero, Cardputer, T-Deck и др.).
+- SEO: `title`, `meta description`, `keywords`, `canonical`, Open Graph + Twitter, `robots.txt`,
+  `sitemap.xml`, JSON-LD `@graph` = **SoftwareApplication + HowTo + FAQPage** (видима FAQ секция).
+- Проверка: `python tmp/validate_site.py site/index.html` → JSON-LD parse ok, 1×h1, spec table,
+  FAQ ≥5 въпроса, canonical, OG/Twitter.
+
 ## Източник
 
 Фърмуерът и документацията са в основния проект `workspace/t-flipper` на работната среда
