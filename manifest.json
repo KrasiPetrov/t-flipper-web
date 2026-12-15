@@ -1,6 +1,6 @@
-{
+﻿{
   "name": "T-Flipper OS",
-  "version": "0.1a-2026-12-15",
+  "version": "0.3-2026-12-15",
   "new_install_prompt_erase": true,
   "builds": [
     {
@@ -13,3 +13,4 @@
     }
   ]
 }
+
