@@ -1,4 +1,4 @@
-User-agent: *
+﻿User-agent: *
 Allow: /
 
-Sitemap: https://kp12all.github.io/t-flipper-web/sitemap.xml
+Sitemap: https://krasipetrov.github.io/t-flipper-web/sitemap.xml

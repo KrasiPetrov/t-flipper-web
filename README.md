@@ -1,4 +1,4 @@
-# T-Flipper OS — web flasher
+﻿# T-Flipper OS — web flasher
 
 Статичен сайт с флашър за **T-Flipper OS** (LilyGO T-Embed CC1101, ESP32-S3): `esp-web-tools` през
 Web Serial, като флашъра на Bruce.
