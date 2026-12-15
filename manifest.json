@@ -1,0 +1,15 @@
+{
+  "name": "T-Flipper OS",
+  "version": "0.1a-2026-12-15",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "firmware/bootloader.bin", "offset": 0 },
+        { "path": "firmware/partition-table.bin", "offset": 32768 },
+        { "path": "firmware/tflipper_hybrid.bin", "offset": 131072 }
+      ]
+    }
+  ]
+}

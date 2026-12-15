@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T-Flipper OS — web flasher</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #0b0f14; color: #e6edf3; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 18px; margin: 28px 0 8px; color: #8b949e; }
+  a { color: #58a6ff; }
+  .card { background: #121821; border: 1px solid #243041; border-radius: 14px; padding: 18px; margin: 18px 0; }
+  .muted { color: #8b949e; }
+  code { background: #0d1117; border: 1px solid #243041; border-radius: 6px; padding: 1px 6px; }
+  ul { padding-left: 20px; }
+  esp-web-install-button { --esp-tools-button-color: #1f6feb; --esp-tools-button-text-color: #fff; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>T-Flipper OS</h1>
+  <p class="muted">Фърмуер за LilyGO T-Embed CC1101 (ESP32-S3, 16 MB flash, 8 MB PSRAM) — Flipper-съвместими
+  <code>.sub</code> / <code>.ir</code> / <code>.nfc</code> / DuckyScript, панел в браузъра, BLE passkey.</p>
+
+  <div class="card">
+    <h2>Флашване от браузъра</h2>
+    <p>Работи в <b>Chrome / Edge на компютър</b> (Web Serial). Свържи платката по USB-C, натисни бутона
+    (при нужда задръж бутона на енкодера при включване) и избери порта.</p>
+    <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Свържи и флашни</button>
+      <span slot="unsupported">Браузърът не поддържа Web Serial — ползвай Chrome/Edge на компютър.</span>
+      <span slot="not-allowed">Отвори страницата по HTTPS.</span>
+    </esp-web-install-button>
+    <p class="muted">Флашва bootloader @ <code>0x0</code>, partition table @ <code>0x8000</code>,
+    firmware @ <code>0x20000</code> — DIO/80 MHz (QIO заглавка не стартира на тази платка).</p>
+  </div>
+
+  <div class="card">
+    <h2>След флаша</h2>
+    <ul>
+      <li>Екранът показва <code>PHONE: http://&lt;ip&gt;/</code> и 6-цифрен <code>CODE</code>.</li>
+      <li>Отвори адреса от телефона в същата Wi-Fi мрежа и въведи кода (панел в браузъра, без приложение).</li>
+      <li>Bluetooth: сдвояване с <code>T-Flipper</code> — кодът се показва на екрана.</li>
+      <li>Меню на устройството: енкодер (завъртане) + OK, дълъг OK = self-test, BK = назад,
+      дълъг BK = размер на шрифта.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Промени през Wi-Fi (OTA)</h2>
+    <p>След като устройството е в мрежата, нов фърмуер може да се качи без USB:
+    <code>POST /api/update</code> с бисквитка от <code>/api/login</code> и header
+    <code>X-TF-Confirm: yes</code>. Устройството пише в другия OTA слот и се рестартира.</p>
+    <pre><code>curl -b cookies.txt -H "X-TF-Confirm: yes" \
+  --data-binary @tflipper_hybrid.bin \
+  http://192.168.100.92/api/update</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>Файлове и инструменти</h2>
+    <ul>
+      <li>Импорт на библиотеки: <code>/bruce</code> на SD + меню <b>IMPORT BRUCE</b>, или
+      <b>IMPORT ONLINE</b> (GitHub: <code>pr3y/Bruce</code> sd_files).</li>
+      <li>Игри на устройството: BOMB TIMER, DINO GAME, LED DEMO.</li>
+      <li>Изходен код и документация: <a href="https://github.com/KP12ALL/t-flipper-web">repo</a>.</li>
+    </ul>
+  </div>
+
+  <p class="muted">Устройството е за собствен хардуер и собствени мрежи. Без jammer, без атаки срещу чужди
+  мрежи (ADR-0011).</p>
+</main>
+</body>
+</html>
