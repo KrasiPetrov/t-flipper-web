@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>T-Flipper OS — web flasher for LilyGO T-Embed CC1101 (ESP32-S3)</title>
+<meta name="description" content="T-Flipper OS is open firmware ONLY for LilyGO T-Embed CC1101 (ESP32-S3, 16 MB flash, 8 MB PSRAM): Sub-GHz CC1101, NFC PN532, IR, BadUSB, BLE passkey, Wi-Fi panel and OTA. Flash directly from the browser (Web Serial / ESP Web Tools).">
+<meta name="keywords" content="T-Flipper OS, LilyGO T-Embed CC1101, ESP32-S3, web flasher, esp-web-tools, Flipper Zero alternative, CC1101 sub-GHz, PN532 NFC, BadUSB, DuckyScript, .sub .ir .nfc, OTA ESP32, open source firmware">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="KrasiPetrov">
+<meta name="theme-color" content="#0a0e13">
+<link rel="canonical" href="https://krasipetrov.github.io/t-flipper-web/en/">
+<link rel="alternate" hreflang="bg" href="https://krasipetrov.github.io/t-flipper-web/">
+<link rel="alternate" hreflang="en" href="https://krasipetrov.github.io/t-flipper-web/en/">
+<link rel="alternate" hreflang="x-default" href="https://krasipetrov.github.io/t-flipper-web/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="T-Flipper OS">
+<meta property="og:title" content="T-Flipper OS web flasher — only for LilyGO T-Embed CC1101 (ESP32-S3)">
+<meta property="og:description" content="Flash T-Flipper OS from the browser: Sub-GHz CC1101, NFC PN532, IR, BadUSB, BLE passkey, Wi-Fi panel and OTA. Compatible only with LilyGO T-Embed CC1101 (N16R8).">
+<meta property="og:url" content="https://krasipetrov.github.io/t-flipper-web/en/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="T-Flipper OS web flasher (LilyGO T-Embed CC1101)">
+<meta name="twitter:description" content="Open firmware for LilyGO T-Embed CC1101 (ESP32-S3): CC1101, PN532, IR, BadUSB, BLE, Wi-Fi panel, OTA. Browser flashing.">
+<style>
+  :root {
+    --bg: #0a0e13; --surface: #111821; --surface-2: #0d1320;
+    --border: #223041; --text: #e6edf3; --muted: #93a1b0;
+    --primary: #2f81f7; --primary-hover: #4c9aff; --ok: #3fb950; --warn: #d29922; --code: #0b1017;
+    --radius: 14px; --max: 900px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: radial-gradient(1100px 500px at 50% -120px, #123152 0%, var(--bg) 60%);
+         color: var(--text); }
+  a { color: #79b8ff; text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible, esp-web-install-button:focus-visible {
+    outline: 2px solid var(--primary-hover); outline-offset: 3px; border-radius: 8px; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 18px; }
+  header.nav { position: sticky; top: 0; z-index: 10; background: rgba(10, 14, 19, .88);
+               backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  header.nav .wrap { display: flex; align-items: center; gap: 18px; height: 56px; }
+  .brand { font-weight: 700; letter-spacing: .3px; white-space: nowrap; }
+  .brand span { color: var(--primary-hover); }
+  nav.links { margin-left: auto; display: flex; gap: 14px; overflow-x: auto; }
+  nav.links a { color: var(--muted); text-decoration: none; white-space: nowrap; padding: 8px 2px; }
+  nav.links a:hover { color: var(--text); }
+  .hero { padding: 46px 0 10px; }
+  .hero h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.12; margin: 0 0 10px; }
+  .hero p.lead { color: var(--muted); font-size: 18px; max-width: 62ch; margin: 0 0 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+  .chips li { font-size: 13px; color: #c9d6e3; background: var(--surface);
+              border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; }
+  .card { background: linear-gradient(180deg, var(--surface), var(--surface-2));
+          border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .flash { display: grid; gap: 14px; justify-items: start; }
+  .flash .note { color: var(--muted); font-size: 14px; margin: 0; }
+  esp-web-install-button button, .btn {
+    min-height: 48px; padding: 12px 22px; font-size: 17px; font-weight: 600; border: 0;
+    border-radius: 12px; background: var(--primary); color: #fff; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(47, 129, 247, .28); }
+  esp-web-install-button button:hover, .btn:hover { background: var(--primary-hover); }
+  h2 { font-size: 19px; margin: 40px 0 14px; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+  section p { color: #cfd9e3; max-width: 70ch; }
+  ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 0;
+             display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  ol.steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--border);
+                border-radius: var(--radius); padding: 16px 16px 16px 54px; position: relative; }
+  ol.steps li::before { content: counter(step); position: absolute; left: 14px; top: 14px;
+    width: 28px; height: 28px; border-radius: 8px; background: #17314f; color: var(--primary-hover);
+    font-weight: 700; display: grid; place-items: center; }
+  ol.steps strong { display: block; margin-bottom: 4px; }
+  ol.steps span { color: var(--muted); font-size: 14px; }
+  .callout { border-left: 3px solid var(--warn); background: #1a1608; color: #f0e2bf;
+             padding: 12px 14px; border-radius: 10px; margin: 14px 0; }
+  pre { background: var(--code); border: 1px solid var(--border); border-radius: 12px;
+        padding: 14px; overflow: auto; font-size: 13.5px; line-height: 1.5; }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  p code, li code { background: var(--code); border: 1px solid var(--border);
+                    border-radius: 6px; padding: 1px 6px; }
+  ul.features { list-style: none; padding: 0; margin: 0; display: grid;
+                grid-template-columns: repeat(2, 1fr); gap: 10px 18px; }
+  ul.features li { padding-left: 24px; position: relative; color: #cfd9e3; }
+  ul.features li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 8px;
+    height: 8px; border-radius: 2px; background: var(--ok); }
+  table.spec { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  table.spec th, table.spec td { text-align: left; padding: 8px 10px;
+    border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.spec th { color: var(--muted); font-weight: 600; width: 38%; }
+  .badge { display: inline-block; font-size: 12.5px; font-weight: 700; border-radius: 8px;
+    padding: 2px 8px; margin-right: 6px; }
+  .badge.no { background: #3a1216; color: #ff9c9c; }
+  .badge.yes { background: #10321c; color: #7ee2a0; }
+  dl.faq { margin: 0; }
+  dl.faq dt { font-weight: 600; margin-top: 14px; }
+  dl.faq dd { margin: 4px 0 0; color: #cfd9e3; }
+  footer { margin: 46px 0 0; border-top: 1px solid var(--border); padding: 22px 0 50px;
+           color: var(--muted); font-size: 14px; }
+  @media (max-width: 640px) {
+    ol.steps, ul.features { grid-template-columns: 1fr; }
+    .hero { padding-top: 30px; }
+    nav.links { gap: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "T-Flipper OS",
+      "alternateName": "T-Flipper OS web flasher",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "ESP32-S3 (LilyGO T-Embed CC1101)",
+      "softwareVersion": "0.1a-2026-12-15",
+      "description": "Open-source firmware ONLY for LilyGO T-Embed CC1101 (ESP32-S3, 16 MB flash, 8 MB PSRAM): Sub-GHz CC1101, NFC PN532, IR, BadUSB, BLE passkey, Wi-Fi panel, OTA.",
+      "downloadUrl": "https://krasipetrov.github.io/t-flipper-web/manifest.json",
+      "url": "https://krasipetrov.github.io/t-flipper-web/en/",
+      "codeRepository": "https://github.com/KrasiPetrov/t-flipper-web",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": { "@type": "Person", "name": "KrasiPetrov" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "requirements": "LilyGO T-Embed CC1101 (ESP32-S3, N16R8), Chrome/Edge desktop for Web Serial"
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to flash T-Flipper OS from the browser",
+      "totalTime": "PT1M",
+      "tool": ["Chrome or Edge desktop", "USB-C cable", "LilyGO T-Embed CC1101"],
+      "step": [
+        { "@type": "HowToStep", "name": "Connect the board", "text": "Connect the LilyGO T-Embed CC1101 to the computer over USB-C." },
+        { "@type": "HowToStep", "name": "Download mode", "text": "Hold the encoder button and press RST on the board, then release." },
+        { "@type": "HowToStep", "name": "Pick the port", "text": "Click \"Connect and flash\" and pick the new COM port." },
+        { "@type": "HowToStep", "name": "Wait for reboot", "text": "Flashing (DIO/80 MHz, 16 MB) takes under a minute; the device reboots by itself." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Which board is T-Flipper OS for?", "acceptedAnswer": { "@type": "Answer", "text": "Only for LilyGO T-Embed CC1101 with ESP32-S3 (16 MB flash, 8 MB OPI PSRAM). Not for Flipper Zero, M5Stack Cardputer, T-Deck or classic ESP32." } },
+        { "@type": "Question", "name": "Can it be flashed on Flipper Zero?", "acceptedAnswer": { "@type": "Answer", "text": "No. Flipper Zero is an STM32 platform with different hardware; this firmware is for the ESP32-S3 T-Embed CC1101." } },
+        { "@type": "Question", "name": "Why DIO instead of QIO?", "acceptedAnswer": { "@type": "Answer", "text": "A QIO bootloader header causes a TG0WDT_SYS_RST reset loop on this board; manifest.json is fixed to DIO/80 MHz and offsets 0x0 / 0x8000 / 0x20000." } },
+        { "@type": "Question", "name": "How to update without USB?", "acceptedAnswer": { "@type": "Answer", "text": "Over Wi-Fi: POST /api/update with the cookie from /api/login and header X-TF-Confirm: yes; the device writes to the other OTA slot and reboots." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <div class="brand">T-Flipper <span>OS</span></div>
+    <nav class="links" aria-label="Sections">
+      <a href="#flash">Flash</a>
+      <a href="#spec">Spec</a>
+      <a href="#how">How</a>
+      <a href="#after">After flash</a>
+      <a href="#ota">OTA</a>
+      <a href="#inside">Inside</a>
+      <a href="https://github.com/KrasiPetrov/t-flipper-web">GitHub</a>
+      <a href="../" hreflang="bg" lang="bg" aria-label="Bulgarian">BG</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" id="flash">
+    <h1>T-Flipper OS web flasher</h1>
+    <p class="lead">Flash the firmware directly from the browser — no toolchain, no installs.
+      Open, plug USB-C, press the button.</p>
+    <ul class="chips">
+      <li>LilyGO T-Embed CC1101</li>
+      <li>ESP32-S3 · 16 MB · 8 MB PSRAM</li>
+      <li>Flash DIO · 80 MHz</li>
+      <li>Chrome / Edge on desktop</li>
+    </ul>
+    <div class="card flash">
+      <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+      <esp-web-install-button manifest="../manifest.json">
+        <button slot="activate">Connect and flash</button>
+        <span slot="unsupported">Your browser does not support Web Serial — use Chrome or Edge on desktop.</span>
+        <span slot="not-allowed">Open the page over HTTPS (or localhost) so Web Serial works.</span>
+      </esp-web-install-button>
+      <p class="note">Flashes <code>bootloader @ 0x0</code>, <code>partition table @ 0x8000</code>,
+        <code>firmware @ 0x20000</code> (two OTA slots).</p>
+    </div>
+  </section>
+
+  <section id="spec">
+    <h2>Specification and compatibility</h2>
+    <p class="callout"><strong>Only for LilyGO T-Embed CC1101 (ESP32-S3, N16R8).</strong>
+      The firmware is built for exactly this hardware and must not be flashed on other boards —
+      on a different model it will not boot or will erase its firmware.</p>
+    <table class="spec">
+      <tbody>
+        <tr><th>Platform</th><td>LilyGO <strong>T-Embed CC1101</strong> — ESP32-S3 (QFN56, rev v0.2), dual LX7 240 MHz</td></tr>
+        <tr><th>Memory</th><td>16 MB flash (QIO, N16) + <strong>8 MB OPI PSRAM</strong> (R8 — required)</td></tr>
+        <tr><th>Display</th><td>ST7789V, 170×320 IPS, SPI (CS 41, DC 16, BL 21, no RST pin)</td></tr>
+        <tr><th>Radio</th><td>TI CC1101 300–348 / 387–464 / 779–928 MHz (CS 12, GDO0 3, band switch SW0 48 / SW1 47)</td></tr>
+        <tr><th>NFC</th><td>NXP PN532 over I2C 0x24 (SDA 8, SCL 18, IRQ 17, RST 45)</td></tr>
+        <tr><th>Other</th><td>IR TX=GPIO2 / RX=GPIO1 · microSD CS 13 · 8× WS2812 GPIO14 · encoder (0/4/5) + BK (6) · BQ25896 + BQ27220 · I2S speaker (46/40/7)</td></tr>
+        <tr><th>Flash mode</th><td>DIO / 80 MHz, 16 MB; bootloader <code>0x0</code>, partition table <code>0x8000</code>, app <code>0x20000</code> (OTA layout)</td></tr>
+        <tr><th>Not for</th><td><span class="badge no">no</span>Flipper Zero · T-Embed without CC1101 · T-Embed CC1101 <em>Plus</em> without nRF24 module is identical to flash · M5Stack Cardputer / Stick / Core · T-Deck · classic ESP32 · ESP8266</td></tr>
+        <tr><th>License / source</th><td>Open source (MIT/Apache for our code); no AGPL/GPL code from Bruce; no offensive features (jammer, deauth) — ADR-0011</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="how">
+    <h2>How to flash</h2>
+    <ol class="steps">
+      <li><strong>Connect the board</strong><span>USB-C cable to the computer. If the port does not appear — enter download mode.</span></li>
+      <li><strong>Download mode (T-Embed)</strong><span>Hold the encoder button and press RST on the board, then release.</span></li>
+      <li><strong>Pick the port</strong><span>Click "Connect and flash" and pick the new COM port.</span></li>
+      <li><strong>Wait for reboot</strong><span>Flashing takes under a minute; the device reboots by itself.</span></li>
+    </ol>
+    <p class="callout"><strong>Linux:</strong> if the port does not open, run
+      <code>sudo setfacl -m u::rw /dev/ttyACM0</code>.</p>
+  </section>
+  <section id="after">
+    <h2>After flashing</h2>
+    <p>The device boots and shows <code>PHONE: http://&lt;ip&gt;/</code> and a 6-digit <code>CODE</code> on screen.</p>
+    <ul class="features">
+      <li>Open the address from a phone on the same Wi-Fi and enter the code — the panel is in the browser, no app.</li>
+      <li>Bluetooth: pair with <code>T-Flipper</code> — the code is shown on screen (passkey).</li>
+      <li>Menu: encoder to select, <code>OK</code> to open, <code>BK</code> back; long <code>BK</code> changes the text size.</li>
+      <li>No Wi-Fi? The device hosts its own AP <code>T-Flipper</code> / <code>tflipper1234</code> → <code>http://192.168.4.1/</code>.</li>
+    </ul>
+  </section>
+
+  <section id="ota">
+    <h2>Changes over Wi-Fi (OTA)</h2>
+    <p>Once the device is on the network, new firmware uploads without USB — it writes to the other OTA slot and reboots.</p>
+    <pre><code>curl -c cookies.txt -H 'Content-Type: application/json' \
+  -d '{"token":"&lt;code from screen&gt;"}' http://&lt;ip&gt;/api/login
+curl -b cookies.txt -H 'X-TF-Confirm: yes' \
+  --data-binary @firmware/tflipper_hybrid.bin http://&lt;ip&gt;/api/update</code></pre>
+  </section>
+
+  <section id="inside">
+    <h2>What is inside</h2>
+    <ul class="features">
+      <li>Flipper-compatible files: <code>.sub</code>, <code>.ir</code>, <code>.nfc</code>, DuckyScript</li>
+      <li>Library import: <code>IMPORT BRUCE</code> from SD and <code>IMPORT ONLINE</code> from GitHub</li>
+      <li>Games and demo: BOMB TIMER (with sound), DINO GAME, LED DEMO (8× WS2812)</li>
+      <li>BLE passkey pairing, Wi-Fi panel with token and session cookie</li>
+      <li>Sub-GHz 433/868 (CC1101), NFC (PN532), IR, BadUSB — staged per plan</li>
+      <li>Two-slot OTA, diagnostics, logs</li>
+    </ul>
+    <p class="callout"><strong>Own hardware only.</strong> No jammer, no attacks on third-party networks — such features do not exist in the code (ADR-0011).</p>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <dl class="faq">
+      <dt>Which board is T-Flipper OS for?</dt>
+      <dd>Only for <strong>LilyGO T-Embed CC1101</strong> with ESP32-S3 (16 MB flash, 8 MB OPI PSRAM). Not for Flipper Zero, M5Stack Cardputer, T-Deck or classic ESP32.</dd>
+      <dt>Can it be flashed on Flipper Zero?</dt>
+      <dd>No. Flipper Zero is an STM32 platform with different hardware; this firmware is for the ESP32-S3 T-Embed CC1101.</dd>
+      <dt>What can the firmware do?</dt>
+      <dd>Flipper-compatible files <code>.sub</code>, <code>.ir</code>, <code>.nfc</code> and DuckyScript, Sub-GHz CC1101, NFC PN532, IR, BadUSB, BLE passkey pairing, browser panel over Wi-Fi, OTA updates, LED demo and games.</dd>
+      <dt>Why DIO instead of QIO?</dt>
+      <dd>A QIO bootloader header causes a <code>TG0WDT_SYS_RST</code> reset loop on this board (lesson L-0032); all offsets and DIO/80 MHz are fixed in manifest.json.</dd>
+      <dt>How to update without USB?</dt>
+      <dd>Over Wi-Fi: <code>POST /api/update</code> with the cookie from <code>/api/login</code> and header <code>X-TF-Confirm: yes</code>; the device writes to the other OTA slot and reboots.</dd>
+      <dt>Is there a jammer or attacks on other networks?</dt>
+      <dd>No. Such features are deliberately absent from the code (ADR-0011); the device is for your own hardware and networks.</dd>
+    </dl>
+  </section>
+
+  <footer>
+    <p>Source: <a href="https://github.com/KrasiPetrov/t-flipper-web">KrasiPetrov/t-flipper-web</a> ·
+      Documentation in the main project (<code>HANDOFF.md</code>, <code>MENU_AND_REMOTE.md</code>, ADR-0006…0011).</p>
+    <p>Installer powered by <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.</p>
+  </footer>
+
+</main>
+</body>
+</html>
+
+</html>
